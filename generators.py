@@ -490,6 +490,172 @@ class MultipleSpeedCrossingBarZeroMean:
     def get_name(self):
         return self.name
 
+#pred_move_bar
+class PredictableMovingBar:
+    """
+    A generator capable of handling any orientation angle and adjustable thickness. 
+    The bar is defined by its normal vector, distance from the center, and a thickness parameter.
+    """
+
+    @staticmethod
+    def default_params():
+        return {
+            'screen_size': 10, 
+            'noise_freq': 0.1, 
+            'speed': 1, 
+            'angle': 0.0,
+            'thickness': 3.0  # Added thickness parameter
+        }
+    
+    def __init__(self, hparams):
+        self.thickness = hparams.get('thickness', 3.0)
+        self.name = f"pred_moving_bar_{hparams['speed']}_{hparams.get('angle', 0.0)}_t{self.thickness}"
+        self.x_size = hparams['screen_size']
+        self.y_size = hparams['screen_size']
+        self.num_channels = 1
+        self.noise_freq = hparams['noise_freq']
+        self.speed = hparams['speed']
+        self.angle = hparams.get('angle', 0.0) # Angle in radians
+        
+        # Line geometry: represented by normal vector (cos, sin) and distance from center
+        self.cos_a = math.cos(self.angle)
+        self.sin_a = math.sin(self.angle)
+        
+        # Max distance from center before wrapping around
+        self.max_d = (self.x_size * abs(self.cos_a) + self.y_size * abs(self.sin_a))
+        
+        random.seed(420)
+        self.set_random_position()
+    
+    def get_current_frame(self):
+        a = np.random.rand(self.y_size, self.x_size)
+        frame = a * (a < self.noise_freq)
+        
+        # Create coordinate grid shifted to the center of the screen
+        Y, X = np.ogrid[:self.y_size, :self.x_size]
+        X_c = X - (self.x_size / 2.0)
+        Y_c = Y - (self.y_size / 2.0)
+        
+        # Project all pixels onto the normal vector to find their distance to the center
+        projection = X_c * self.cos_a + Y_c * self.sin_a
+        
+        # Distance to the current moving line
+        dist = np.abs(projection - self.current_d)
+        
+        # Calculate threshold to account for both the base angle aliasing and the requested thickness
+        base_threshold = max(0.5 * abs(self.cos_a), 0.5 * abs(self.sin_a))
+        threshold = base_threshold + (self.thickness - 1.0) / 2.0
+        
+        # Draw the bar
+        mask = dist <= threshold
+        frame[mask] = 1.0
+        
+        return frame
+      
+    def get_blind_frame(self):
+        return np.zeros((self.y_size, self.x_size))
+    
+    def _get_center_coordinates(self):
+        # Maps the line's continuous 1D distance back to 2D center coordinates (0 to size)
+        c_x = (self.x_size / 2.0) + self.current_d * self.cos_a
+        c_y = (self.y_size / 2.0) + self.current_d * self.sin_a
+        return int(c_x % self.x_size), int(c_y % self.y_size)
+
+    def get_all_labels(self):
+        c_x, c_y = self._get_center_coordinates()
+        
+        label_obj = dict()
+        label_obj['category_string'] = f"{self.current_d:.2f}_{self.angle:.2f}"
+        
+        label_obj['category_one_hot'] = np.zeros(self.x_size)
+        if 0 <= c_x < self.x_size:
+            label_obj['category_one_hot'][c_x] = 1
+            
+        label_obj['position_x'] = np.zeros(self.x_size)
+        if 0 <= c_x < self.x_size:
+            label_obj['position_x'][c_x] = 1.0
+            
+        label_obj['position_y'] = np.zeros(self.y_size)
+        if 0 <= c_y < self.y_size:
+            label_obj['position_y'][c_y] = 1.0
+            
+        label_obj['direction_x'] = np.zeros(2)
+        label_obj['direction_x'][0] = self.cos_a
+        label_obj['direction_x'][1] = self.sin_a
+        
+        label_obj['direction_y'] = np.zeros(2)
+        return label_obj
+        
+    def get_label_for(self, label_category):
+        c_x, c_y = self._get_center_coordinates()
+        match label_category:
+            case 'category_string':
+                return f"{self.current_d:.2f}_{self.angle:.2f}"
+            case 'category_one_hot':
+                label = np.zeros(self.x_size)
+                if 0 <= c_x < self.x_size: label[c_x] = 1
+                return label
+            case 'position_x':
+                label_pos_x = np.zeros(self.x_size)
+                if 0 <= c_x < self.x_size: label_pos_x[c_x] = 1.0
+                return label_pos_x
+            case 'position_y':
+                label_pos_y = np.zeros(self.y_size)
+                if 0 <= c_y < self.y_size: label_pos_y[c_y] = 1.0
+                return label_pos_y
+            case 'direction_x':
+                label_dir_x = np.zeros(2)
+                label_dir_x[0] = self.cos_a
+                label_dir_x[1] = self.sin_a
+                return label_dir_x
+            case 'direction_y':
+                return np.zeros(2)
+            case _:
+                return None
+    
+    def get_label_list(self):
+        return ["category_string", "category_one_hot", "position_x", "position_y", "direction_x", "direction_y"]
+
+    def set_random_position(self):
+        self.current_d = random.uniform(-self.max_d / 2.0, self.max_d / 2.0)
+    
+    def set_validation_position(self):
+        self.set_random_position()
+   
+    def set_next_position(self):
+        self.current_d += self.speed
+        # Wrap around logic
+        if self.current_d > self.max_d / 2.0:
+            self.current_d -= self.max_d
+        elif self.current_d < -self.max_d / 2.0:
+            self.current_d += self.max_d
+    
+    def set_test_position(self):
+        self.set_random_position()
+    
+    def get_hyperparameters(self):
+        hyperparameters = dict()
+        hyperparameters['vg_name'] = self.name
+        hyperparameters['screen_size'] = self.x_size
+        hyperparameters['speed'] = self.speed
+        hyperparameters['noise'] = self.noise_freq
+        hyperparameters['angle'] = self.angle
+        hyperparameters['thickness'] = self.thickness
+        return hyperparameters
+
+    def get_extensive_name(self):
+        return f"{self.name}_{self.speed}_{self.noise_freq}_{self.angle}_t{self.thickness}"
+
+    def get_shape(self):
+        return (self.x_size, self.y_size, self.num_channels)
+
+    def get_category_string_from_one_hot(self, one_hot):
+        index_one_hot = np.argmax(one_hot)
+        return str(index_one_hot)
+
+    def get_name(self):
+        return self.name
+
 #mnist
 class MNIST:
 

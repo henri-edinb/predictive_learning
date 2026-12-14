@@ -15,9 +15,8 @@ Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic ex
 | [Gaussian dynamics](guassian_dynamics.ipynb) | Tracks reconstruction, output decorrelation, and consistency on 2D Gaussian and synthetic crossbar inputs. |
 | [Crossbar learning rules](crossbar_non_gaussian.ipynb) | Compares feed-forward plasticity rules on synthetic crossbar inputs. |
 | [Static MNIST](mnist_non_gaussian.ipynb) | Compares Hebbian, predictive, BCM, and Földiák learning on digit images. |
-| [CIFAR-10 image patches](cifar_non_gaussian.ipynb) | Compares predictive, Hebbian, and BCM learning on ZCA-whitened image patches. |
-| [ImageNet image patches](imagenet_non_gaussian.ipynb) | Compares the same three rules on Imagenette using held-out reconstruction error, unit activity, and learned filters. |
-| [ImageNet patch example](imagenet_non_gaussian.ipynb) | Loads and displays a whitened ImageNet patch through the Hugging Face-backed generator. |
+| [CIFAR-10 patches](cifar_non_gaussian.ipynb) | Compares predictive, Hebbian, and BCM learning on ZCA-whitened image patches. |
+| [ImageNet patches](imagenet_non_gaussian.ipynb) | Compares the same three rules on Imagenette using held-out reconstruction error, unit activity, and learned filters. |
 | [Moving crossbar sequences](moving_cross_sequence_model.ipynb) | Trains sequence predictors on moving crossbars and compares constant and dynamic learning rates. |
 | [Moving MNIST sequences](moving_mnist_sequence_model.ipynb) | Trains a sequence predictor with a dynamic learning rate on moving digits. |
 | [CatCam video](catcam_video_model.ipynb) | Extracts whitened on/off patches from natural video and trains a predictive network on them. |

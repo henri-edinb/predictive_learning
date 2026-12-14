@@ -17,14 +17,12 @@ Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic ex
 | [Static MNIST](mnist_non_gaussian.ipynb) | Compares Hebbian, predictive, BCM, and Földiák learning on digit images. |
 | [CIFAR-10 patches](cifar_non_gaussian.ipynb) | Compares predictive, Hebbian, and BCM learning on ZCA-whitened image patches. |
 | [ImageNet patches](imagenet_non_gaussian.ipynb) | Compares the same three rules on Imagenette using held-out reconstruction error, unit activity, and learned filters. |
-| [Moving crossbar sequences](moving_cross_sequence_model.ipynb) | Trains sequence predictors on moving crossbars and compares constant and dynamic learning rates. |
-| [Moving MNIST sequences](moving_mnist_sequence_model.ipynb) | Trains a sequence predictor with a dynamic learning rate on moving digits. |
-| [CatCam video](catcam_video_model.ipynb) | Extracts whitened on/off patches from natural video and trains a predictive network on them. |
-| [Continuous crossbar model](continouos_model_crossbar.ipynb) | Runs a continuous rate-based lateral inhibitory model on moving crossbars. |
-| [Asynchronous CIFAR-10 model](continuous_async_model_cifar.ipynb) | Runs the asynchronous rate-based model on CIFAR-10 image patches. |
-| [Asynchronous excitatory-inhibitory CIFAR-10 model](ei_continuous_async_model_cifar.ipynb) | Runs the probabilistic excitatory-inhibitory model on CIFAR-10 image patches. |
-| [Sequence comparison and figures](sequential_figure.ipynb) | Trains and compares models across crossbar, Moving MNIST, and CatCam sequences and generates figures and GIFs. |
-| [Article topic embeddings](article_topic_embeddings.ipynb) | Explores lateral inhibition and Gaussian mixtures on AG News embeddings and synthetic 2D clusters. |
+| [Moving crossbar sequences](moving_cross_sequence_model.ipynb) | Trains the sequence model on moving crossbars. |
+| [Moving MNIST sequences](moving_mnist_sequence_model.ipynb) | Trains the sequence model on moving digits. |
+| [CatCam video](catcam_video_model.ipynb) | Extracts whitened on/off patches from natural video and trains a sequenc model on them. |
+| [Continuous crossbar model](continouos_model_crossbar.ipynb) | Runs the continuous model on moving crossbars. |
+| [Continuous CIFAR-10 model](continuous_async_model_cifar.ipynb) | Runs the continuous model on CIFAR-10 image patches. |
+| [Article topic embeddings](article_topic_embeddings.ipynb) | Explores the predictive objective for learning a Gaussian mixture on AG News embeddings and synthetic 2D clusters. |
 
 ### Run the ImageNet patch comparison
 

@@ -1,7 +1,32 @@
 # Predictive learning
-Repository to accompany the paper <a href="https://www.biorxiv.org/content/10.64898/2026.08.31.748357v1">Predictive learning with local plasticity in excitatory-inhibitory networks</a>
 
-## Results
+## How it works
+
+This repository accompanies the paper [Predictive learning with local plasticity in excitatory-inhibitory networks](https://www.biorxiv.org/content/10.64898/2026.08.31.748357v1).
+
+The models learn representations of images and sequences through local synaptic updates. Feed-forward connections carry the current input, lateral inhibition lets units compete as their activity settles, and lateral excitation carries information from the previous state. The notebooks examine the resulting representations through learned filters, reconstruction error, activity correlations, and sequence extrapolation.
+
+Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic example or [Moving MNIST](moving_mnist_sequence_model.ipynb) for a sequence prediction example. Some notebooks use Colab or local dataset paths. Check the setup cells before running them.
+
+## Notebooks
+
+| Notebook | What it shows |
+| --- | --- |
+| [Gaussian dynamics](guassian_dynamics.ipynb) | Tracks reconstruction, output decorrelation, and consistency on 2D Gaussian and synthetic crossbar inputs. |
+| [Crossbar learning rules](crossbar_non_gaussian.ipynb) | Compares feed-forward plasticity rules on synthetic crossbar inputs. |
+| [Static MNIST](mnist_non_gaussian.ipynb) | Compares Hebbian, predictive, BCM, and Földiák learning on digit images. |
+| [CIFAR-10 image patches](cifar_non_gaussian.ipynb) | Compares predictive, Hebbian, and BCM learning on ZCA-whitened image patches. |
+| [ImageNet patch example](imagenet_non_gaussian.ipynb) | Loads and displays a whitened ImageNet patch through the Hugging Face-backed generator. |
+| [Moving crossbar sequences](moving_cross_sequence_model.ipynb) | Trains sequence predictors on moving crossbars and compares constant and dynamic learning rates. |
+| [Moving MNIST sequences](moving_mnist_sequence_model.ipynb) | Trains a sequence predictor with a dynamic learning rate on moving digits. |
+| [CatCam video](catcam_video_model.ipynb) | Extracts whitened on/off patches from natural video and trains a predictive network on them. |
+| [Continuous crossbar model](continouos_model_crossbar.ipynb) | Runs a continuous rate-based lateral inhibitory model on moving crossbars. |
+| [Asynchronous CIFAR-10 model](continuous_async_model_cifar.ipynb) | Runs the asynchronous rate-based model on CIFAR-10 image patches. |
+| [Asynchronous excitatory-inhibitory CIFAR-10 model](ei_continuous_async_model_cifar.ipynb) | Runs the probabilistic excitatory-inhibitory model on CIFAR-10 image patches. |
+| [Sequence comparison and figures](sequential_figure.ipynb) | Trains and compares models across crossbar, Moving MNIST, and CatCam sequences and generates figures and GIFs. |
+| [Article topic embeddings](article_topic_embeddings.ipynb) | Explores lateral inhibition and Gaussian mixtures on AG News embeddings and synthetic 2D clusters. |
+
+## Movies
 
 ### Sequence extrapolation in the Moving MNIST dataset
 
@@ -18,12 +43,17 @@ Repository to accompany the paper <a href="https://www.biorxiv.org/content/10.64
 | :---: | :---: | :---: |
 | <img src="./gifs/sequence_crossbar_gif1.gif" width="220px" alt="Ex 1"> | <img src="./gifs/sequence_crossbar_gif2.gif" width="220px" alt="Ex 2"> | <img src="./gifs/sequence_crossbar_gif3.gif" width="220px" alt="Ex 3"> |
 
+## API reference
 
-## Networks
+### Networks
 
-Firing rate models of biological neural networks with recurrent inhibitory dynamics and local plasticity. Includes multiple network classes, multiple toy video generators and a general simulator.
+The network classes live in [`networks.py`](networks.py). Each exposes `default_hparams(input_shape)` as a starting point.
 
-The networks are instantiated using a hyperparameter dictionary. The main network class, `LateralInhibitoryLayer`, relies on lateral inhibition to learn factorized representations of inputs via local plasticity rules.
+| Class | Model |
+| --- | --- |
+| `LateralInhibitoryLayer` | Recurrent inhibitory dynamics with feed-forward, lateral, and temporal plasticity. |
+| `RateLateralInhibitoryLayer` | Continuous rate-based lateral inhibition. |
+| `ProbabilisticExcitatoryInhibitoryLayer` | Probabilistic excitatory-inhibitory dynamics. |
 
 ### Creating a Network
 To create a network, configure its parameters using the default hyperparameter template and instantiate the class:
@@ -55,27 +85,25 @@ net = LateralInhibitoryLayer(hparams)
 * `'linear'`: pass-through (linear) activation.
 
 **Gradients** (`hparams['gradient']`):
-* `'voltage'`: Updates based on voltage integration. 
+* `'voltage'`: Updates based on voltage integration.
 * `'rate'`: Updates based solely on rate changes.
 
 **Updates (`w_update`, `p_update`, `m_update`)**:
-The network processes synaptic updates over three main connectivity matrices. Here are all supported plasticity rules for each matrix:
+The network processes synaptic updates over three main connectivity matrices. Common plasticity rules for each matrix are listed below.
 
-* **W (Feedforward)**: Connects inputs (x) to the layer (y). 
-  * Available rules: `'hebbian'`, `'foldiak'`, `'oja'`, `'pehlevan'`, `'chklovskii'`, `'reconstruction'`, `'perceptron'`, `'bcm_abs'`, `'bcm_linear'`, `'bcm_sqr'`, `'bcm_thrs'`.
-* **P (Temporal/Prediction)**: Connects previous states (y at t-1) to current states (y at t). 
-  * Available rules: `'hebbian'`, `'chklovskii'`, `'foldiak'`, `'oja'`, `'pehlevan'`, `'reconstruction'`, `'perceptron'`, `'bcm_abs'`, `'bcm_linear'`, `'bcm_sqr'`, `'bcm_thrs'`, `'stdp'`.
-* **M (Lateral/Recurrent)**: Internal recurrent connections between units (y to y) for lateral inhibition. 
-  * Available rules: `'hebbian'`, `'chklovskii'`, `'foldiak'`, `'foldiak-constant'`, `'oja'`, `'pehlevan'`, `'perceptron'`, `'bcm_abs'`.
+* **W (Feedforward)**: Connects inputs (x) to the layer (y).
+  * Examples: `'hebbian'`, `'foldiak'`, `'oja'`, `'pehlevan'`, `'chklovskii'`, `'reconstruction'`, `'perceptron'`, `'bcm_abs'`, `'bcm_linear'`, `'bcm_sqr'`, `'bcm_thrs'`.
+* **P (Temporal/Prediction)**: Connects previous states (y at t-1) to current states (y at t).
+  * Examples: `'hebbian'`, `'chklovskii'`, `'foldiak'`, `'oja'`, `'pehlevan'`, `'reconstruction'`, `'perceptron'`, `'bcm_abs'`, `'bcm_linear'`, `'bcm_sqr'`, `'bcm_thrs'`, `'stdp'`.
+* **M (Lateral/Recurrent)**: Internal recurrent connections between units (y to y) for lateral inhibition.
+  * Examples: `'hebbian'`, `'chklovskii'`, `'foldiak'`, `'foldiak-constant'`, `'oja'`, `'pehlevan'`, `'perceptron'`, `'bcm_abs'`.
 
----
+### Generators
 
-## Video Generators
-
-Generators provide spatial and spatiotemporal sequences to test the networks. They rely on simplified structural environments to mimic moving obstacles, gratings, or random dots. All generators are instantiated using a hyperparameter dictionary.
+The input generators live in [`generators.py`](generators.py). They provide synthetic inputs, still images, and video sequences.
 
 ### Creating a Generator
-Each generator has a `default_params()` static method that returns a dictionary with its default configuration. You can modify these parameters and pass them to the generator's initialization method.
+Start with `MultipleSpeedCrossingBar.default_params()`, adjust the returned dictionary, and pass it to the constructor. Dataset-backed generators may take a file path or keyword arguments instead.
 
 ```python
 from generators import MultipleSpeedCrossingBar
@@ -86,8 +114,8 @@ gen_params = MultipleSpeedCrossingBar.default_params()
 # Modify parameters
 gen_params['screen_size'] = 12
 gen_params['bar_size'] = 1
-gen_params['speed'] = 1
-gen_params['noise'] = 0.05
+gen_params['max_bar_speed'] = 1
+gen_params['noise_freq'] = 0.05
 
 # Instantiate the generator
 gen = MultipleSpeedCrossingBar(gen_params)
@@ -96,64 +124,22 @@ gen = MultipleSpeedCrossingBar(gen_params)
 for step in range(100):
     # For i.i.d. samples:
     gen.set_random_position()
-    
+
     # Or, to simulate continuous temporal motion:
-    # gen.set_next_position() 
+    # gen.set_next_position()
 
     # Retrieve the state
     frame = gen.get_current_frame()
 ```
 
-### Available Generators and Parameters
+### Generator lookup
 
-**`MultipleSpeedCrossingBar`** (Crossbars)
-* `screen_size`: Size of the square screen constraint (e.g., 12).
-* `bar_size`: Width/thickness of the crossing bars.
-* `speed`: Maximum movement speed of the bars.
-* `noise`: Probability of drawing random noise values (noise frequency).
-
-**`MovingDots`**
-* `screen_size`: Size of the square screen.
-* `num_objects`: Total number of moving dots.
-* `speed`: Maximum speed of the moving dots.
-* `noise`: Frequency footprint of added background noise.
-
-**`DriftingGratings`**
-* `screen_size`: Environment resolution (default: 32).
-* `spatial_period`: Distance between grating wave peaks (e.g., 8.0).
-* `max_phase_speed`: Maximum phase shift speed per timestep.
-* `num_directions`: Number of possible quantized drift directions (e.g., 8).
-* `contrast`: Contrast level of the grating from 0.0 to 1.0.
-* `mean_luminance`: Mean frame brightness intensity from 0.0 to 1.0.
-* `square_wave`: Boolean toggle to use hard square waves instead of soft sinusoidal waves.
-* `noise_freq`: Added background noise likelihood.
-
-**`DotMotion`**
-* `screen_size`: Size of the square screen.
-* `n_dots`: Total number of present dots.
-* `dot_radius`: Radii per dot.
-* `max_dot_speed`: Maximum dot translation speed per step.
-* `num_directions`: Number of possible directions for unified motion coherence (e.g., 16).
-* `coherence`: Fraction of dots deliberately moving in the global specified path (0.0 to 1.0).
-* `noise_freq`: Ambient background noise.
-
-**`DriftingSingleBar`**
-* `screen_size`: Environment resolution (default: 32).
-* `bar_width`: Thickness of the drifting bar (default: 5.0).
-* `bar_length`: Length of the bar (`None` for an infinite wrap-around bar).
-* `max_phase_speed`: Maximum translation speed of the bar.
-* `num_directions`: Number of possible quantized drift directions (e.g., 16).
-* `contrast`: Contrast level of the bar, from 0.0 to 1.0.
-* `mean_luminance`: Mean background luminance from 0.0 to 1.0.
-* `soft_edges`: Boolean toggle for anti-aliased/soft edges on the bar.
-* `noise_freq`: Ambient background noise frequency.
-* `wrap_gap`: Distance gap before wrapping around the screen (default: 32).
-
-**`OnOffGrayCifar`**
-* Downloads and loads the official CIFAR-10 Python archive without a
-  Hugging Face streaming dependency.
-* Converts grayscale image patches into two on/off channels.
-* `patch_size`: Square patch size (default: 16).
-* `preprocessing`: Patch preprocessing mode (default: `'whiten'`).
-* `data_dir`: Local dataset cache directory.
-
+| Generator | Input and configuration |
+| --- | --- |
+| `EllipticGaussianGenerator` | Synthetic Gaussian inputs. |
+| `MultipleSpeedCrossingBar`, `MultipleSpeedCrossingBarZeroMean` | Moving crossbars configured with `screen_size`, `bar_size`, `max_bar_speed`, and `noise_freq`. |
+| `PredictableMovingBar` | Synthetic moving-bar sequences. |
+| `MNIST`, `MovingMNIST32` | Static digits and moving digit sequences. |
+| `CifarImagePatches` | Grayscale CIFAR-10 patches with `patch_size`, `whitening`, `whiten_eps`, and `cache_dir`. |
+| `OnOffGrayImageNETPatches`, `OnOffGrayImageNETPatchesHF` | Grayscale on/off ImageNet patches using a local dataset or Hugging Face. |
+| `CatCamPatch16` | CatCam video patches with configurable `directory`, `num_movies`, `patch_size`, and `whitening`. |

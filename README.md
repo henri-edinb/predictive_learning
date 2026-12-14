@@ -24,14 +24,6 @@ Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic ex
 | [Continuous CIFAR-10 model](continuous_async_model_cifar.ipynb) | Runs the continuous model on CIFAR-10 image patches. |
 | [Article topic embeddings](article_topic_embeddings.ipynb) | Explores the predictive objective for learning a Gaussian mixture on AG News embeddings and synthetic 2D clusters. |
 
-### Run the ImageNet patch comparison
-
-Open [imagenet_non_gaussian.ipynb](imagenet_non_gaussian.ipynb) in Jupyter from the repository root. If needed, uncomment the `%pip install` line in the setup cell, then run all cells. A CPU is sufficient.
-
-The first run automatically downloads the 99 MB [Imagenette 160 px archive](https://github.com/fastai/imagenette), a ten-class subset of ImageNet, to `~/.cache/predictive_learning/imagenette2-160.tgz`. Subsequent runs verify and reuse the archive offline. No ImageNet login or manual extraction is needed.
-
-The notebook samples 32 training images and 4 validation images per class, draws eight 16×16 grayscale patches per image, and fits ZCA on training patches only. Each rule gets the same initialization, patch order, and validation sample. The quick run uses 64 units and 500 updates per rule. Adjust `units`, `updates`, and `settling_steps` in the setup cell for longer experiments.
-
 ## Movies
 
 ### Sequence extrapolation in the Moving MNIST dataset

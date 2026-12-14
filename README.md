@@ -16,6 +16,7 @@ Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic ex
 | [Crossbar learning rules](crossbar_non_gaussian.ipynb) | Compares feed-forward plasticity rules on synthetic crossbar inputs. |
 | [Static MNIST](mnist_non_gaussian.ipynb) | Compares Hebbian, predictive, BCM, and Földiák learning on digit images. |
 | [CIFAR-10 image patches](cifar_non_gaussian.ipynb) | Compares predictive, Hebbian, and BCM learning on ZCA-whitened image patches. |
+| [ImageNet image patches](imagenet_non_gaussian.ipynb) | Compares the same three rules on Imagenette using held-out reconstruction error, unit activity, and learned filters. |
 | [ImageNet patch example](imagenet_non_gaussian.ipynb) | Loads and displays a whitened ImageNet patch through the Hugging Face-backed generator. |
 | [Moving crossbar sequences](moving_cross_sequence_model.ipynb) | Trains sequence predictors on moving crossbars and compares constant and dynamic learning rates. |
 | [Moving MNIST sequences](moving_mnist_sequence_model.ipynb) | Trains a sequence predictor with a dynamic learning rate on moving digits. |
@@ -25,6 +26,14 @@ Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic ex
 | [Asynchronous excitatory-inhibitory CIFAR-10 model](ei_continuous_async_model_cifar.ipynb) | Runs the probabilistic excitatory-inhibitory model on CIFAR-10 image patches. |
 | [Sequence comparison and figures](sequential_figure.ipynb) | Trains and compares models across crossbar, Moving MNIST, and CatCam sequences and generates figures and GIFs. |
 | [Article topic embeddings](article_topic_embeddings.ipynb) | Explores lateral inhibition and Gaussian mixtures on AG News embeddings and synthetic 2D clusters. |
+
+### Run the ImageNet patch comparison
+
+Open [imagenet_non_gaussian.ipynb](imagenet_non_gaussian.ipynb) in Jupyter from the repository root. If needed, uncomment the `%pip install` line in the setup cell, then run all cells. A CPU is sufficient.
+
+The first run automatically downloads the 99 MB [Imagenette 160 px archive](https://github.com/fastai/imagenette), a ten-class subset of ImageNet, to `~/.cache/predictive_learning/imagenette2-160.tgz`. Subsequent runs verify and reuse the archive offline. No ImageNet login or manual extraction is needed.
+
+The notebook samples 32 training images and 4 validation images per class, draws eight 16×16 grayscale patches per image, and fits ZCA on training patches only. Each rule gets the same initialization, patch order, and validation sample. The quick run uses 64 units and 500 updates per rule. Adjust `units`, `updates`, and `settling_steps` in the setup cell for longer experiments.
 
 ## Movies
 

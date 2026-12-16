@@ -22,7 +22,6 @@ Start with [Gaussian dynamics](guassian_dynamics.ipynb) for a small synthetic ex
 | [CatCam video](catcam_video_model.ipynb) | Extracts whitened on/off patches from natural video and trains a sequenc model on them. |
 | [Continuous crossbar model](continouos_model_crossbar.ipynb) | Runs the continuous model on moving crossbars. |
 | [Continuous CIFAR-10 model](continuous_async_model_cifar.ipynb) | Runs the continuous model on CIFAR-10 image patches. |
-| [Article topic embeddings](article_topic_embeddings.ipynb) | Explores the predictive objective for learning a Gaussian mixture on AG News embeddings and synthetic 2D clusters. |
 
 ## Movies
 
